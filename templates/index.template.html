@@ -1,0 +1,155 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>大肥鱼的可爱壁纸NN~ · 模板</title>
+<style>
+  /* 固定 2560×1440 舞台，用 JS 计算 cover 缩放；所有图层都用同一坐标系。 */
+  html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#080b16;}
+  #stage{position:fixed;left:50%;top:50%;width:2560px;height:1440px;overflow:hidden;
+         transform:translate(-50%,-50%) scale(var(--s,0.5));transform-origin:50% 50%;
+         background:radial-gradient(120% 90% at 50% 40%,#1c2348 0%,#0a0e22 60%,#050711 100%);
+         will-change:transform;}
+  .layer{position:absolute;left:0;top:0;width:2560px;height:1440px;pointer-events:none;user-select:none;-webkit-user-drag:none;}
+  img{display:block;pointer-events:none;user-select:none;-webkit-user-drag:none;}
+  .screen{mix-blend-mode:screen;}
+  .masked{-webkit-mask-repeat:no-repeat;mask-repeat:no-repeat;-webkit-mask-size:2560px 1440px;mask-size:2560px 1440px;
+          -webkit-mask-position:0 0;mask-position:0 0;}
+
+  /* z-order: base < stars < waves < hero < fish < bubbles < ripples */
+  #base{z-index:1;object-fit:cover;}
+  #stars{z-index:2;animation:starBreath 7.6s ease-in-out infinite;transform-origin:50% 50%;}
+  #waveWrap{z-index:3;overflow:hidden;}
+  .waveSlide{position:absolute;left:0;top:0;width:2560px;height:1440px;
+             animation:waveSlide 12s linear infinite;will-change:transform,opacity;}
+  .waveSlide.w2{animation-delay:-6s;}
+  #hero{z-index:4;transform-origin:50% 60%;animation:heroFloat 6.4s ease-in-out infinite;will-change:transform;}
+  #fishA{z-index:5;animation:fishDriftA 42s ease-in-out infinite alternate;will-change:transform,opacity;}
+  #fishB{z-index:5;animation:fishDriftB 56s ease-in-out infinite alternate;animation-delay:-14s;will-change:transform;}
+  #bubbleLayer{z-index:20;position:absolute;left:0;top:0;width:2560px;height:1440px;overflow:hidden;pointer-events:none;}
+  .bub{position:absolute;bottom:-80px;left:0;will-change:transform,opacity;
+       animation:rise var(--dur,14s) linear infinite;animation-delay:var(--delay,0s);}
+  .bub img{width:100%;height:auto;animation:bubSway var(--sway,3.6s) ease-in-out infinite alternate;
+           animation-delay:var(--swayDelay,0s);transform-origin:50% 50%;}
+  #ripples{z-index:21;position:absolute;left:0;top:0;width:2560px;height:1440px;pointer-events:none;}
+  .ripwrap{position:absolute;left:1550px;top:880px;width:0;height:0;transform:rotate(26.5deg);}
+  .rip{position:absolute;left:0;top:0;width:560px;height:420px;margin-left:-280px;margin-top:-210px;
+       border-radius:50%;border:2px solid rgba(190,210,255,.20);
+       box-shadow:0 0 14px rgba(176,206,255,.07), inset 0 0 12px rgba(176,206,255,.04);
+       opacity:0;animation:rippleOut 15s ease-out infinite;}
+  .rip:nth-child(2){animation-delay:3.2s;}
+  .rip:nth-child(3){animation-delay:6.4s;}
+  .rip:nth-child(4){animation-delay:9.6s;}
+
+  @keyframes starBreath{0%,100%{opacity:.8;transform:scale(1);}50%{opacity:1;transform:scale(1.035);}}
+  @keyframes waveSlide{0%{transform:translateX(120px);opacity:0;} 10%{opacity:.9;}
+                       55%{transform:translateX(-80px);opacity:.9;} 82%{opacity:.35;}
+                       100%{transform:translateX(-220px);opacity:0;}}
+  @keyframes heroFloat{0%,100%{transform:translateY(0) rotate(0deg);}50%{transform:translateY(-6px) rotate(.25deg);}}
+  @keyframes fishDriftA{0%{transform:translate3d(-26px,9px,0);}100%{transform:translate3d(30px,-11px,0);}}
+  @keyframes fishDriftB{0%{transform:translate3d(34px,-14px,0);}100%{transform:translate3d(-30px,10px,0);}}
+  @keyframes rise{0%{transform:translate3d(0,0,0) scale(.78);opacity:0;}
+                  8%{opacity:1;}
+                  78%{opacity:1;}
+                  88%{transform:translate3d(var(--drift,40px),var(--rise,-1500px),0) scale(1.02);opacity:1;}
+                  94%{transform:translate3d(var(--drift,40px),var(--rise,-1500px),0) scale(1.22);opacity:.9;}
+                  100%{transform:translate3d(calc(var(--drift,40px) + 10px),var(--rise,-1500px),0) scale(1.7);opacity:0;}}
+  @keyframes bubSway{from{transform:translateX(-10px) rotate(-5deg);}to{transform:translateX(10px) rotate(5deg);}}
+  @keyframes rippleOut{0%{transform:scale(.60);opacity:0;}12%{opacity:.34;}
+                       70%{opacity:.14;}100%{transform:scale(1.42);opacity:0;}}
+</style>
+</head>
+<body>
+<div id="stage">
+  <!-- 1) 背景层：完整合成好的静态底图（不含会被单独做动画的元素） -->
+  <img id="base" class="layer" src="base.png" alt=""/>
+  <!-- 2) 可选：写实星光/光晕层（透明底，screen 混合，呼吸动画） -->
+  <img id="stars" class="layer screen" src="stars.png" alt=""/>
+  <!-- 3) 可选：海浪遮罩滑动层（final 是完整静态图，mask_wave 控制只显示浪区域） -->
+  <div id="waveWrap" class="layer masked" style="-webkit-mask-image:url(wave_mask.png);mask-image:url(wave_mask.png);">
+    <img class="waveSlide" src="final.png" alt=""/>
+    <img class="waveSlide w2" src="final.png" alt=""/>
+  </div>
+  <!-- 4) 主体（透明底抠图）+ 可选单独鱼群层 -->
+  <img id="hero" class="layer" src="hero.png" alt=""/>
+  <img id="fishA" class="layer" src="fish.png" alt=""/>
+  <!-- 5) 上升气泡容器：由 JS 按素材列表创建 -->
+  <div id="bubbleLayer"></div>
+  <!-- 6) 水线/臀部圆形涟漪（纯 CSS 椭圆扩散） -->
+  <div id="ripples">
+    <div class="ripwrap">
+      <div class="rip"></div><div class="rip"></div><div class="rip"></div><div class="rip"></div>
+    </div>
+  </div>
+</div>
+<script>
+(function () {
+  var stage = document.getElementById('stage');
+  function fit() {
+    var s = Math.max(window.innerWidth / 2560, window.innerHeight / 1440);
+    stage.style.setProperty('--s', s.toFixed(4));
+  }
+  window.addEventListener('resize', fit); fit();
+
+  /* 可选：上升并破开的气泡。把 bub_*.png 放进工程后按需取消注释。 */
+  var bubbles = [];
+  /*
+  bubbles = ['bub_plain1.png', 'bub_plain2.png', 'bub_plain3.png',
+             'bub_onigiri.png', 'bub_pony.png', 'bub_crab.png',
+             'bub_headphones.png', 'bub_sunglasses.png'];
+  if (bubbles.length) {
+    var layer = document.getElementById('bubbleLayer');
+    for (var i = 0; i < 18; i++) {
+      var kind = bubbles[i % bubbles.length];
+      var el = document.createElement('div'); el.className = 'bub';
+      var img = document.createElement('img'); img.src = kind; img.alt = '';
+      el.style.left = (40 + Math.random() * 2380).toFixed(0) + 'px';
+      el.style.width = (kind.indexOf('plain') >= 0 ? 60 + Math.random() * 100 : 132 + Math.random() * 70).toFixed(0) + 'px';
+      var dur = 12 + Math.random() * 11;
+      el.style.setProperty('--dur', dur.toFixed(2) + 's');
+      el.style.setProperty('--delay', (-Math.random() * dur).toFixed(2) + 's');
+      el.style.setProperty('--drift', (Math.random() * 170 - 85).toFixed(0) + 'px');
+      el.style.setProperty('--rise', (-(880 + Math.random() * 680)).toFixed(0) + 'px');
+      img.style.setProperty('--sway', (2.6 + Math.random() * 2.8).toFixed(2) + 's');
+      img.style.setProperty('--swayDelay', (-Math.random() * 3).toFixed(2) + 's');
+      el.appendChild(img); layer.appendChild(el);
+    }
+  }
+  */
+
+  /* 可选：Wallpaper Engine 音频响应；在普通浏览器里自动回落到柔和模拟节拍。 */
+  var audioVals = null;
+  function tryAudio() {
+    try {
+      if (typeof window.wallpaperRegisterAudioListener === 'function') {
+        window.wallpaperRegisterAudioListener(function (arr) { audioVals = arr; });
+      }
+    } catch (e) {}
+  }
+  tryAudio(); setInterval(tryAudio, 1500);
+
+  var waveWrap = document.getElementById('waveWrap');
+  var t0 = performance.now();
+  function loop(now) {
+    var t = (now - t0) / 1000;
+    var amp = 0.16;
+    if (audioVals && audioVals.length) {
+      var n = Math.min(28, audioVals.length), sum = 0;
+      for (var i = 0; i < n; i++) sum += audioVals[i];
+      amp = Math.max(0.05, Math.min(1, sum / n * 1.7));
+    } else {
+      amp = 0.16 + 0.12 * Math.sin(t * 1.3) + 0.08 * Math.sin(t * 2.7 + 1.1);
+    }
+    if (waveWrap) {
+      waveWrap.style.transform = 'translateY(' + (-amp * 10).toFixed(2) + 'px) scaleY(' +
+        (1 + amp * 0.014).toFixed(4) + ')';
+      waveWrap.style.filter = 'brightness(' + (1 + amp * 0.22).toFixed(3) + ')';
+    }
+    requestAnimationFrame(loop);
+  }
+  requestAnimationFrame(loop);
+})();
+</script>
+</body>
+</html>
